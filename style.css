@@ -80,6 +80,11 @@ button:disabled { opacity: .4; cursor: default; }
   padding: 4px 10px; border-radius: 999px; background: #e5383b; color: #fff;
   font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums;
 }
+.countdown {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 120px; font-weight: 700; font-variant-numeric: tabular-nums; color: #fff;
+  text-shadow: 0 0 16px rgba(0,0,0,.5); pointer-events: none;
+}
 .modes { display: flex; justify-content: center; gap: 24px; padding-top: 14px; }
 .modes button { font-size: 14px; font-weight: 600; color: var(--muted); }
 .modes button[aria-pressed="true"] { color: var(--accent); }

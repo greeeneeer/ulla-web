@@ -12,12 +12,12 @@ let recorder = null;
 let last = null; // 마지막으로 찍은 {file, url, info}
 
 // ---- 설정 (이 기기에만 기억) ----
-const settings = { look: false, mirror: true, small: false, ev: 0.3 };
+const settings = { look: false, mirror: true, small: false, ev: 0.3, timer: false };
 try { Object.assign(settings, JSON.parse(localStorage.getItem("ulla") || "{}")); } catch {}
 delete settings.glow; delete settings.tint;
 const saveSettings = () => { try { localStorage.setItem("ulla", JSON.stringify(settings)); } catch {} };
 
-for (const [id, key] of [["t-look", "look"], ["t-mirror", "mirror"], ["t-small", "small"]]) {
+for (const [id, key] of [["t-timer", "timer"], ["t-look", "look"], ["t-mirror", "mirror"], ["t-small", "small"]]) {
   const el = $(id);
   const sync = () => el.setAttribute("aria-pressed", String(settings[key]));
   el.addEventListener("click", () => { settings[key] = !settings[key]; saveSettings(); sync(); updateControls(); });
@@ -125,7 +125,7 @@ $("flip").addEventListener("click", async () => {
 
 // ---- 사진·동영상 모드 ----
 function setMode(next) {
-  if (next === camera.mode || recorder) return;
+  if (next === camera.mode || recorder || countdown) return;
   camera.mode = next;
   $("m-photo").setAttribute("aria-pressed", String(next === "photo"));
   $("m-video").setAttribute("aria-pressed", String(next === "video"));
@@ -136,7 +136,27 @@ function setMode(next) {
 $("m-photo").addEventListener("click", () => setMode("photo"));
 $("m-video").addEventListener("click", () => setMode("video"));
 
-$("shutter").addEventListener("click", () => camera.mode === "video" ? toggleRecording() : takePhoto());
+// 셔터: 타이머가 켜져 있으면 3초 세고 찍는다 (녹화 시작도). 세는 중에 다시 누르면 취소.
+// 녹화를 멈출 때는 바로 멈춘다.
+let countdown = 0;
+function cancelCountdown() {
+  clearInterval(countdown); countdown = 0;
+  $("countdown").hidden = true;
+}
+function fire() { camera.mode === "video" ? toggleRecording() : takePhoto(); }
+
+$("shutter").addEventListener("click", () => {
+  if (countdown) return cancelCountdown();
+  if (!settings.timer || recorder) return fire();
+  let n = 3;
+  $("countdown").textContent = n; $("countdown").hidden = false;
+  countdown = setInterval(() => {
+    if (--n > 0) { $("countdown").textContent = n; return; }
+    cancelCountdown();
+    fire();
+  }, 1000);
+});
+document.addEventListener("visibilitychange", () => document.hidden && cancelCountdown());
 
 // ---- 사진 ----
 async function takePhoto() {
