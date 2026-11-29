@@ -1,5 +1,5 @@
 // 미리보기와 저장을 같은 WebGL 셰이더로 그린다.
-// 아이폰 7 모드는 앱(Ulla/FrameStyle.swift의 IPhone7Look)과 같은 계산 순서다. 한쪽을 바꾸면 다른 쪽도 맞춰야 한다.
+// DL(디카 감성) 모드는 앱(Ulla/FrameStyle.swift의 IPhone7Look)과 같은 계산 순서다. 한쪽을 바꾸면 다른 쪽도 맞춰야 한다.
 
 const VERT = `#version 300 es
 in vec2 p; uniform float mirror; uniform float zoom; out vec2 uv; out vec2 suv;
@@ -124,7 +124,7 @@ export function createRenderer(canvas) {
   };
 
   /// 비디오 한 장면을 그린다. 아직 영상이 없으면 false.
-  /// look: 아이폰 7 모드, ev: 찍은 뒤 올리는 밝기, zoom: 가운데를 잘라 키우는 배율.
+  /// look: DL(디카 감성) 모드, ev: 찍은 뒤 올리는 밝기, zoom: 가운데를 잘라 키우는 배율.
   function draw(video, { mirror, zoom, look, ev }) {
     const w = video.videoWidth, h = video.videoHeight;
     if (!w || !h) return false;
