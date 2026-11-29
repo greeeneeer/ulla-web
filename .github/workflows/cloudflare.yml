@@ -1,0 +1,31 @@
+name: Cloudflare 배포
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 토큰 확인
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN 시크릿이 없어서 Cloudflare 배포를 건너뛰어요."
+            echo "skip=1" >> "$GITHUB_ENV"
+          fi
+      - name: 올릴 파일만 모으기
+        if: env.skip != '1'
+        run: |
+          mkdir _site
+          cp -r index.html privacy.html style.css icon.png js _site/
+      - name: 배포
+        if: env.skip != '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

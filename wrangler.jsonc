@@ -1,0 +1,6 @@
+{
+  // Cloudflare Workers 정적 사이트 설정 (주소: https://ulla-web.greeneer.workers.dev)
+  "name": "ulla-web",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./_site" }
+}
